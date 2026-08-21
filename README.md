@@ -62,11 +62,6 @@ Drift is only meaningful against something. `role` says what an upload is for:
   inside the file, so uploading a backlog in one sitting puts all of it in the
   reference. Use the explicit roles for that case.
 
-The old behaviour had no `role`, so every upload joined the reference set and was
-then compared against a reference that already included itself. Drift measured
-against yourself is close to zero by construction, which is why a batch could
-look clean no matter what was in it.
-
 ## Metrics
 
 Numeric features: PSI, KL divergence, and the two-sample KS statistic with its
@@ -96,8 +91,7 @@ which is 1.0 by construction. Those metrics are still computed, stored and
 plotted, they just do not alert. A missing date still does.
 
 MAPE is computed only over rows with a nonzero target, and
-`mape_excluded_rows` reports how many were left out. Zero targets used to be
-given a denominator of 1, which reported absolute error as a percentage.
+`mape_excluded_rows` reports how many were left out.
 
 ## Configuration
 
@@ -155,10 +149,3 @@ created before this change, so either delete `drift_radar.db` and re-upload, or:
 ALTER TABLE batches ADD COLUMN role VARCHAR DEFAULT 'auto';
 ```
 
-## Known gaps
-
-- No schema drift detection. A new or dropped column is skipped rather than
-  alerted on.
-- The reference set is decided per upload. There is no way to re-designate an
-  existing batch without re-uploading it.
-- `data/raw` grows without bound. Nothing prunes old uploads.
